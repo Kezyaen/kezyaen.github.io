@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forma — 3D viewer by Kezform</title>
+<meta name="description" content="A 3D model viewer written from scratch in canvas: drag to rotate, switch shapes, materials and wireframe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e2e2e2,#170c0d);--surface:light-dark(#d6d6d6,#221416);--ink:light-dark(#7d0c14,#f1e4e3);
+--text:light-dark(#3b1216,#e3d3d2);--muted:light-dark(#5e3a3d,#cdb9b8);--accent:light-dark(#7d0c14,#e0656b);
+--on-accent:light-dark(#f3eeee,#170c0d);--line:color-mix(in srgb,var(--ink) 14%,transparent);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Hanken Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--text);display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center;gap:8px}
+header p{margin:0;color:var(--muted);font-size:15px}
+main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+#view{position:relative;min-height:0;touch-action:none;cursor:grab}
+#view.drag{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:24px;bottom:20px;margin:0;color:var(--muted);font-size:14px;pointer-events:none}
+aside{border-left:1px solid var(--line);padding:24px;display:grid;align-content:start;gap:28px;overflow:auto;background:var(--surface)}
+h1{margin:0;font-size:32px;font-weight:400;letter-spacing:-.03em;color:var(--ink);line-height:1.05}
+aside>p{margin:-16px 0 0;color:var(--muted);font-size:15px;line-height:1.5}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend{color:var(--ink);font-weight:500;font-size:16px;margin-bottom:10px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:10px;background:var(--bg)}
+.seg button{min-height:40px;border:0;border-radius:7px;background:transparent;color:var(--text);font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .2s,color .2s,transform .12s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button:active,.sw:active,.tog:active{transform:scale(.97)}
+.sws{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0;transition:transform .12s var(--ease),box-shadow .2s}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.tog{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:500 15px/1 inherit;font-family:inherit;cursor:pointer;transition:transform .12s var(--ease)}
+.tog span{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;transition:background-color .2s}
+.tog span::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--bg);transition:transform .2s var(--ease)}
+.tog[aria-pressed="true"] span{background:var(--accent)}
+.tog[aria-pressed="true"] span::after{transform:translateX(14px)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+dt{color:var(--muted)}dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+body{overflow:auto;height:auto}
+main{grid-template-columns:minmax(0,1fr)}
+#view{height:62svh}
+aside{border-left:0;border-top:1px solid var(--line)}
+header p{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../"><svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="currentColor"/></svg>Kezform</a>
+  <p>Written from scratch: no 3D library, one canvas</p>
+</header>
+<main>
+  <div id="view" aria-label="3D model, drag to rotate">
+    <canvas id="c"></canvas>
+    <p class="hint">Drag to rotate, scroll to zoom</p>
+  </div>
+  <aside>
+    <h1>Forma</h1>
+    <p>A small 3D viewer: meshes built in code, flat shading with a key and a rim light, sorted and drawn on a 2D canvas.</p>
+    <fieldset><legend>Shape</legend>
+      <div class="seg" id="shapes">
+        <button type="button" data-s="knot" aria-pressed="true">Knot</button>
+        <button type="button" data-s="ico" aria-pressed="false">Gem</button>
+        <button type="button" data-s="torus" aria-pressed="false">Ring</button>
+      </div>
+    </fieldset>
+    <fieldset><legend>Material</legend>
+      <div class="sws" id="mats"></div>
+    </fieldset>
+    <fieldset><legend>View</legend>
+      <button type="button" class="tog" id="wire" aria-pressed="false">Wireframe<span></span></button>
+      <button type="button" class="tog" id="spin" aria-pressed="true">Auto-rotate<span></span></button>
+    </fieldset>
+    <dl><dt>Triangles</dt><dd id="tris">0</dd><dt>Drawn this frame</dt><dd id="drawn">0</dd></dl>
+  </aside>
+</main>
+<script>
+{
+const MATS = [["Oxblood","#8a1620"],["Bone","#e6ddd2"],["Steel","#8d979f"],["Brass","#b58c3c"]];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cv = document.getElementById("c"), ctx = cv.getContext("2d"), view = document.getElementById("view");
+let W = 0, H = 0, dpr = 1;
+function size(){ dpr = Math.min(devicePixelRatio||1, 2); W = view.clientWidth; H = view.clientHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); draw(); }
+
+/* meshes: arrays of vertices [x,y,z] and triangles [a,b,c] */
+function tube(path, segs, sides, r){
+  const V = [], T = [];
+  for (let i = 0; i < segs; i++){
+    const t = i/segs*Math.PI*2, p = path(t), q = path(t+1e-3);
+    let tx=q[0]-p[0], ty=q[1]-p[1], tz=q[2]-p[2]; const tl=Math.hypot(tx,ty,tz); tx/=tl; ty/=tl; tz/=tl;
+    let nx=-ty, ny=tx, nz=0; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl;
+    const bx=ty*nz-tz*ny, by=tz*nx-tx*nz, bz=tx*ny-ty*nx;
+    for (let j = 0; j < sides; j++){
+      const a = j/sides*Math.PI*2, c = Math.cos(a)*r, s = Math.sin(a)*r;
+      V.push([p[0]+nx*c+bx*s, p[1]+ny*c+by*s, p[2]+nz*c+bz*s]);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < sides; j++){
+    const a=i*sides+j, b=((i+1)%segs)*sides+j, c=((i+1)%segs)*sides+(j+1)%sides, d=i*sides+(j+1)%sides;
+    T.push([a,b,c],[a,c,d]);
+  }
+  return {V,T};
+}
+function ico(sub){
+  const t=(1+Math.sqrt(5))/2;
+  let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+  let T=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  for (let s=0;s<sub;s++){
+    const cache=new Map(), N=[];
+    const mid=(a,b)=>{const k=a<b?a+"_"+b:b+"_"+a; if(cache.has(k))return cache.get(k); const p=V[a],q=V[b]; V.push([(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2]); cache.set(k,V.length-1); return V.length-1;};
+    for (const [a,b,c] of T){const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a); N.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca]);}
+    T=N;
+  }
+  V=V.map(v=>{const l=Math.hypot(...v); return v.map(x=>x/l*.95);});
+  return {V,T};
+}
+const MESH = {
+  knot: tube(t=>{const r=2+Math.cos(3*t); return [r*Math.cos(2*t)/3.2, r*Math.sin(2*t)/3.2, -Math.sin(3*t)/3.2];}, 220, 14, .2),
+  ico: ico(1),
+  torus: tube(t=>[Math.cos(t)*.68, Math.sin(t)*.68, 0], 72, 28, .3)
+};
+
+let shape = "knot", mat = MATS[0][1], wire = false, spin = !reduce;
+let rx = -.35, ry = .5, vx = 0, vy = 0, zoom = 1;
+const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+function draw(){
+  if (!W) return;
+  ctx.clearRect(0,0,W,H);
+  const {V,T} = MESH[shape];
+  const cx=Math.cos(rx), sx=Math.sin(rx), cy=Math.cos(ry), sy=Math.sin(ry);
+  const R = Math.min(W,H)*(W<760?.36:.42)*zoom, ox = W/2, oy = H/2, cam = 3.2;
+  const P = new Array(V.length), Z = new Float32Array(V.length), Q = new Array(V.length);
+  for (let i=0;i<V.length;i++){
+    const [x,y,z]=V[i];
+    const x1=x*cy+z*sy, z1=-x*sy+z*cy, y1=y*cx-z1*sx, z2=y*sx+z1*cx;
+    Q[i]=[x1,y1,z2]; const f=cam/(cam-z2); P[i]=[ox+x1*R*f, oy-y1*R*f]; Z[i]=z2;
+  }
+  const base = hex(mat), dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const L = [-.45,.6,.66], Ll = Math.hypot(...L);
+  const list = [];
+  for (const t of T){
+    const [a,b,c]=t, A=Q[a], B=Q[b], C=Q[c];
+    const ux=B[0]-A[0], uy=B[1]-A[1], uz=B[2]-A[2], wx=C[0]-A[0], wy=C[1]-A[1], wz=C[2]-A[2];
+    let nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
+    const pa=P[a], pb=P[b], pc=P[c];
+    const area=(pb[0]-pa[0])*(pc[1]-pa[1])-(pb[1]-pa[1])*(pc[0]-pa[0]);
+    if (!wire && area >= 0) continue;
+    list.push([(Z[a]+Z[b]+Z[c])/3, t, nx, ny, nz, area<0]);
+  }
+  list.sort((p,q)=>p[0]-q[0]);
+  ctx.lineJoin = "round";
+  for (const [z,[a,b,c],nx,ny,nz,front] of list){
+    ctx.beginPath(); ctx.moveTo(P[a][0],P[a][1]); ctx.lineTo(P[b][0],P[b][1]); ctx.lineTo(P[c][0],P[c][1]); ctx.closePath();
+    if (wire){
+      ctx.strokeStyle = `rgba(${base.join(",")},${front ? .9 : .22})`; ctx.lineWidth = front ? 1 : .6; ctx.stroke(); continue;
+    }
+    const d = Math.max(0,(nx*L[0]+ny*L[1]+nz*L[2])/Ll), rim = Math.pow(1-Math.abs(nz),3)*.55, spec = Math.pow(d,24)*.5;
+    const k = .22 + d*.85;
+    const col = base.map(v=>Math.min(255, Math.round(v*k + 255*(spec + rim*.35))));
+    ctx.fillStyle = `rgb(${col.join(",")})`; ctx.fill();
+    ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = .6; ctx.stroke();
+  }
+  ctx.fillStyle = "transparent";
+  document.getElementById("tris").textContent = T.length.toLocaleString("en");
+  document.getElementById("drawn").textContent = list.length.toLocaleString("en");
+}
+
+let last = performance.now(), dragging = false, px = 0, py = 0;
+function loop(now){
+  const dt = Math.min(.05,(now-last)/1000); last = now;
+  if (!dragging){ ry += vx; rx += vy; vx *= .94; vy *= .94; if (spin) ry += dt*.45; }
+  draw(); requestAnimationFrame(loop);
+}
+view.addEventListener("pointerdown", e=>{ dragging=true; px=e.clientX; py=e.clientY; vx=vy=0; view.setPointerCapture(e.pointerId); view.classList.add("drag"); });
+view.addEventListener("pointermove", e=>{ if(!dragging) return; const dx=(e.clientX-px)*.008, dy=(e.clientY-py)*.008; ry+=dx; rx+=dy; vx=dx; vy=dy; px=e.clientX; py=e.clientY; if(reduce) draw(); });
+const end = ()=>{ dragging=false; view.classList.remove("drag"); if(reduce){vx=vy=0;} };
+view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
+view.addEventListener("wheel", e=>{ e.preventDefault(); zoom = Math.min(1.8, Math.max(.6, zoom*Math.exp(-e.deltaY*.001))); if(reduce) draw(); }, {passive:false});
+
+const mats = document.getElementById("mats");
+mats.innerHTML = MATS.map(([n,h],i)=>`<button type="button" class="sw" style="background:${h}" aria-label="${n}" title="${n}" aria-pressed="${i===0}" data-h="${h}"></button>`).join("");
+mats.addEventListener("click", e=>{ const b=e.target.closest(".sw"); if(!b) return; mat=b.dataset.h; for(const x of mats.children) x.setAttribute("aria-pressed", x===b); draw(); });
+document.getElementById("shapes").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; shape=b.dataset.s; for(const x of b.parentNode.children) x.setAttribute("aria-pressed", x===b); draw(); });
+const tog = (id, fn)=>document.getElementById(id).addEventListener("click", e=>{ const b=e.currentTarget, on=b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed", on); fn(on); draw(); });
+tog("wire", v=>wire=v); tog("spin", v=>spin=v);
+if (reduce) document.getElementById("spin").setAttribute("aria-pressed","false");
+
+addEventListener("resize", size); size();
+if (!reduce) requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
