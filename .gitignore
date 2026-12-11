@@ -1,0 +1,22 @@
+.taste-skill/
+.claude/
+
+# working notes: kept on this computer, not published
+DESIGN.md
+PRODUCT.md
+names.json
+
+# files no page uses any more: kept on this computer, not published
+assets/icons/blender.svg
+assets/icons/discord.svg
+assets/icons/html-5.svg
+assets/icons/javascript.svg
+assets/icons/luau.svg
+assets/icons/roblox.svg
+assets/icons/robloxstudio.svg
+assets/icons/telegram.svg
+assets/icons/ui-*.svg
+assets/work/android-face.jpg
+assets/work/android-hand.jpg
+assets/work/forma.jpg
+android/shot-side.jpg
