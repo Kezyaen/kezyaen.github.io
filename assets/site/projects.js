@@ -9,7 +9,7 @@
 window.AU_PROJECTS = [
   {
     id: "k07-ironback", title: "K-07 Ironback combat cyborg", short: "K-07 Ironback", category: "3D", kind: "3D character", year: "2026",
-    video: "android/android-loop.mp4", poster: "android/android-poster.jpg", href: "android/",
+    video: "android/android-loop.mp4", preview: "assets/work/android-loop.mp4", poster: "android/android-poster.jpg", href: "android/",
     alt: "K-07 Ironback, a heavy graphite combat cyborg, raising an open hand",
     summary: "K-07 Ironback, a heavy combat cyborg modelled, rigged and animated in Blender",
     facts: [["Rig", "24 bones"], ["Loop", "10 s"], ["Render", "30 fps"], ["Tool", "Blender"]],
@@ -21,8 +21,8 @@ window.AU_PROJECTS = [
     poster: "projects/videos/eclipse-poster.jpg", href: "case/?p=eclipse-finisher", hasAudio: true, aspectRatio: "2 / 1",
     alt: "A SwordBall character silhouetted against a bright ring of light",
     summary: "A finisher for SwordBall on Roblox. The arena darkens, a ring of light forms and the scene snaps back to daylight.",
-    facts: [["Game", "SwordBall"], ["Platform", "Roblox"], ["Duration", "8.18 s"], ["Video", "60 fps"]],
-    meta: "00:08", cta: "Discuss an animation",
+    facts: [["Game", "SwordBall"], ["Platform", "Roblox"], ["Film", "9.18 s"], ["Video", "60 fps"]],
+    meta: "00:09", cta: "Discuss an animation",
     detailsTitle: "The eclipse in two frames",
     detailsNote: "The flash between the two players returns as a ring behind the last character standing.",
     details: [

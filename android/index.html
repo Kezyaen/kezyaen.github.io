@@ -38,7 +38,10 @@
 <link rel="stylesheet" href="../assets/site/site.css">
 <style>
 /* page CSS: inside visuals only */
-.cs-hero .hero__grid { align-items: start; }
+.cs-hero .hero__grid { justify-content:center; }
+.cs-hero .hero__grid .hero__text { align-self:center; width:100%; }
+.cs-hero .hero__grid .hero__media.au-frame { height:auto; min-height:0; flex:none; aspect-ratio:16/9; align-self:center; }
+#reel {object-fit:contain;}
 .cs-hero h1 { font-size: clamp(46px, 5.6vw, 92px); font-weight: 600; line-height: .9; letter-spacing: -0.012em; font-variation-settings: "wdth" 88; }
 .cs-hero .hero__lead { color: var(--au-dim); }
 .cs-hero .au-frame { height: min(640px, calc(100svh - 200px)); }
@@ -89,7 +92,7 @@
         <div class="btn-row au-rise" style="--n:3"><a class="btn btn--primary" href="../#contact">Order a character<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#details">See the details</a></div>
       </div>
       <div class="hero__media au-frame au-case span-7 start-6">
-        <video id="reel" src="android-loop.mp4" poster="android-poster.jpg" muted loop playsinline preload="metadata" aria-label="The cyborg breathes, raises an open hand with a glowing palm and clenches a fist as its seams pulse"></video>
+        <video id="reel" src="android-loop.mp4" poster="android-poster.jpg" muted playsinline preload="metadata" aria-label="The cyborg breathes, raises an open hand with a glowing palm and clenches a fist as its seams pulse"></video>
         <button class="reel-pause" id="reel-pause" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/></svg><span>Pause</span></button>
       </div>
     </div></div>
@@ -166,6 +169,12 @@
   const I = { pause: '<rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/>', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>' };
   const sync = () => { const p = v.paused; pb.setAttribute("aria-pressed", String(p)); pb.querySelector("svg").innerHTML = p ? I.play : I.pause; pb.querySelector("span").textContent = p ? "Play" : "Pause"; };
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(sync);
+  // Play the studio ident once, then repeat the ten-second animation.
+  v.addEventListener("ended", () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.currentTime = 1;
+    v.play().catch(sync);
+  });
   v.addEventListener("play", sync); v.addEventListener("pause", sync);
   pb.addEventListener("click", () => v.paused ? v.play() : v.pause());
   sync();

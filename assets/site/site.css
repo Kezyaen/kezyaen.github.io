@@ -92,7 +92,7 @@ h2 { font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
 /* ---------- selected work */
 .au-work__card .au-frame { aspect-ratio: 16 / 10; }
 .au-work__card video { opacity: 0; }
-.au-work__card.is-playing video { opacity: 1; }
+.au-work__card.is-playing video { opacity: 1; object-fit:contain; background:#111112; }
 .au-work__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 16px; }
 .au-work__meta h3 { font-size: var(--au-h3); font-weight: 500; letter-spacing: -0.03em; }
 .au-work__meta span { font: 13px/1 var(--font-mono); color: var(--au-dim); }
