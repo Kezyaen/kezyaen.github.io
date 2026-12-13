@@ -15,12 +15,33 @@ window.AU_PROJECTS = [
     facts: [["Rig", "24 bones"], ["Loop", "10 s"], ["Render", "30 fps"], ["Tool", "Blender"]],
     meta: "00:10 loop"
   },
+  {
+    id: "eclipse-finisher", title: "Eclipse Finisher", category: "Game", kind: "Roblox animation", year: "2026",
+    video: "projects/videos/eclipse.mp4", preview: "projects/videos/eclipse-preview.mp4",
+    poster: "projects/videos/eclipse-poster.jpg", href: "case/?p=eclipse-finisher", hasAudio: true, aspectRatio: "2 / 1",
+    alt: "A SwordBall character silhouetted against a bright ring of light",
+    summary: "A finisher for SwordBall on Roblox. The arena darkens, a ring of light forms and the scene snaps back to daylight.",
+    facts: [["Game", "SwordBall"], ["Platform", "Roblox"], ["Duration", "8.18 s"], ["Video", "60 fps"]],
+    meta: "00:08", cta: "Discuss an animation",
+    detailsTitle: "The eclipse in two frames",
+    detailsNote: "The flash between the two players returns as a ring behind the last character standing.",
+    details: [
+      { src: "projects/videos/eclipse-clash.jpg", alt: "A white flash between the two players" },
+      { src: "projects/videos/eclipse-eclipse.jpg", alt: "The player in profile as the eclipse passes behind them" }
+    ],
+    buildNote: "The camera moves from a close view of the clash to a wide shot of the arena.",
+    stages: [
+      ["Animation", "A single finishing move for SwordBall", "Roblox"],
+      ["Effects", "A bright arc and a shifting shadow", "Eclipse"],
+      ["Sound", "Footsteps, rushing air and falling debris", "Stereo"],
+      ["Capture", "1920 × 960 pixels", "60 fps"]
+    ],
+    wide: { src: "projects/videos/eclipse-wide.jpg", alt: "A curved trail of light crosses the dark arena" }
+  },
   // CLIENT FILE project-2: projects/videos/project-2.mp4 (1920x1080, H.264, muted loop) + projects/videos/project-2.jpg poster
   { title: "Website project", category: "Web", year: "2026", video: "", poster: "", href: "" },
   // CLIENT FILE project-3: projects/videos/project-3.mp4 (1920x1080, H.264, muted loop) + projects/videos/project-3.jpg poster
   { title: "Game system", category: "Game", year: "2026", video: "", poster: "", href: "" },
-  // CLIENT FILE project-4: projects/videos/project-4.mp4 (1920x1080, H.264, muted loop) + projects/videos/project-4.jpg poster
-  { title: "In-game effects", category: "Game", year: "2026", video: "", poster: "", href: "" },
   // CLIENT FILE project-5: projects/videos/project-5.mp4 (1920x1080, H.264, muted loop) + projects/videos/project-5.jpg poster
   { title: "Telegram bot", category: "Bots", year: "2026", video: "", poster: "", href: "" },
   // CLIENT FILE project-6: projects/videos/project-6.mp4 (1920x1080, H.264, muted loop) + projects/videos/project-6.jpg poster

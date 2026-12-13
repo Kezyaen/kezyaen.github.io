@@ -54,6 +54,18 @@
 @media (max-width: 1023px) { .cs-hero .au-frame { height: auto; width: 100%; aspect-ratio: auto; } }
 @media (max-width: 639px) { .cs-hero .au-frame { min-height: 180px; } .cs-tag { margin-bottom: var(--s-3); } }
 @media (max-width: 639px) { .pair .au-frame { height: auto; aspect-ratio: 4 / 5; } .pair > * + * { margin-top: var(--s-5); } }
+.case-film .cs-hero .au-frame,
+.case-film .wide.au-frame { height:auto; min-height:0; aspect-ratio:var(--film-ratio, 16 / 9); align-self:center; }
+#reel[controls] { object-fit:contain; }
+.case-film .cs-hero .hero__media { flex:none; }
+.case-film .cs-hero .hero__grid { justify-content:center; }
+.case-film .cs-hero .hero__text { align-self:center; width:100%; }
+@media (max-width:1023px) {
+  .case-film .cs-hero { height:auto !important; min-height:0; }
+}
+.case-film .cs-hero h1 { letter-spacing:-.012em; }
+.case-film .pair .au-frame {height:auto; aspect-ratio: 14 / 15; max-height: 60svh; width:100%;}
+.case-film #details, .case-film #build { height:auto !important; }
 </style>
 <script>(()=>{const h=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;h.classList.add('au-motion');try{if(!sessionStorage.getItem('au-seen')){h.classList.add('au-loading');sessionStorage.setItem('au-seen','1')}}catch(e){}})()</script>
 <script src="../assets/site/site.js" defer></script>
@@ -128,9 +140,9 @@
 <footer class="footer closing" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--type">
-      <h2 id="close-h" class="au-close-h"><a class="au-cta" href="https://t.me/Kezlq" data-magnet>Order a character</a></h2>
+      <h2 id="close-h" class="au-close-h"><a class="au-cta" href="https://t.me/Kezlq" data-magnet>Start a project</a></h2>
       <div class="grid grid--top au-close-grid">
-        <p class="span-5 au-dim">Send a few lines about the character, the engine and the deadline. You get questions and a first plan within a day.</p>
+        <p class="span-5 au-dim">Send a few lines about your project and deadline. You get questions and a first plan within a day.</p>
         <ul class="rows contact-rows span-7 start-6">
           <li><span class="rows__name"><img src="../assets/icons/brand/gmail.svg" loading="lazy" decoding="async" alt="" width="20" height="20">Email</span><a class="rows__value" href="mailto:kezyaen@gmail.com">kezyaen@gmail.com</a><button class="btn btn--secondary" type="button" data-copy="kezyaen@gmail.com" aria-label="Copy the email address">Copy</button></li>
           <li><span class="rows__name"><img src="../assets/icons/brand/discord.svg" loading="lazy" decoding="async" alt="" width="20" height="20">Discord</span><span class="rows__value">kezyaen</span><button class="btn btn--secondary" type="button" data-copy="kezyaen" aria-label="Copy the Discord name">Copy</button></li>
@@ -169,6 +181,17 @@
     f("lead").textContent = p.lead || p.summary || "";
     if (p.cta) f("cta").firstChild.textContent = p.cta;
     const v = document.getElementById("reel");
+    if (p.aspectRatio) document.body.style.setProperty("--film-ratio", p.aspectRatio);
+    if (p.hasAudio) {
+      document.body.classList.add("case-film");
+      v.autoplay = false;
+      v.muted = false;
+      v.defaultMuted = false;
+      v.loop = false;
+      v.controls = true;
+      v.preload = "metadata";
+      document.getElementById("reel-pause").hidden = true;
+    }
     if (p.video) { v.src = up(p.video); if (p.poster) v.poster = up(p.poster); v.setAttribute("aria-label", p.alt || p.title); }
     else { v.parentNode.innerHTML = p.poster ? `<img src="${esc(up(p.poster))}" alt="${esc(p.alt || p.title)}" width="1920" height="1080">` : ""; }
     if (p.details && p.details.length) {
@@ -195,7 +218,7 @@
   const v = document.getElementById("reel"), pb = document.getElementById("reel-pause");
   const I = { pause: '<rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/>', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>' };
   const sync = () => { const p = v.paused; pb.setAttribute("aria-pressed", String(p)); pb.querySelector("svg").innerHTML = p ? I.play : I.pause; pb.querySelector("span").textContent = p ? "Play" : "Pause"; };
-  if (!v) {} else {
+  if (v && !v.controls) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
   v.addEventListener("play", sync); v.addEventListener("pause", sync);
   pb.addEventListener("click", () => v.paused ? v.play() : v.pause());

@@ -39,7 +39,7 @@
 <style>
 /* page CSS: inside visuals only */
 .cs-hero .hero__grid { align-items: start; }
-.cs-hero h1 { font-size: clamp(46px, 5.6vw, 92px); font-weight: 600; line-height: .9; letter-spacing: -0.042em; font-variation-settings: "wdth" 88; }
+.cs-hero h1 { font-size: clamp(46px, 5.6vw, 92px); font-weight: 600; line-height: .9; letter-spacing: -0.012em; font-variation-settings: "wdth" 88; }
 .cs-hero .hero__lead { color: var(--au-dim); }
 .cs-hero .au-frame { height: min(640px, calc(100svh - 200px)); }
 .cs-tag { font: 500 13px/1 var(--font-mono); color: var(--au-lime); margin: 0 0 var(--s-5); }
@@ -83,13 +83,13 @@
   <section class="hero hero--split cs-hero" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="cs-tag au-rise" style="--n:0">Case study, 3D character</p>
-        <h1 id="hero-h">K-07 Ironback, an original 3D combat cyborg</h1>
+        <p class="cs-tag au-rise" style="--n:0">3D character / Blender</p>
+        <h1 id="hero-h">K-07 Ironback</h1>
         <p class="hero__lead au-rise" style="--n:2">A heavy cyborg in faceted graphite armour, with cyan seams and a numbered chest plate. Modelled, rigged with 24 bones, animated as a 10-second loop and rendered in Blender.</p>
         <div class="btn-row au-rise" style="--n:3"><a class="btn btn--primary" href="../#contact">Order a character<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#details">See the details</a></div>
       </div>
       <div class="hero__media au-frame au-case span-7 start-6">
-        <video id="reel" src="android-loop.mp4" poster="android-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="The cyborg breathes, raises an open hand with a glowing palm and clenches a fist as its seams pulse"></video>
+        <video id="reel" src="android-loop.mp4" poster="android-poster.jpg" muted loop playsinline preload="metadata" aria-label="The cyborg breathes, raises an open hand with a glowing palm and clenches a fist as its seams pulse"></video>
         <button class="reel-pause" id="reel-pause" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/></svg><span>Pause</span></button>
       </div>
     </div></div>
@@ -102,8 +102,8 @@
         <p>A slit visor over a grille, a numbered chest plate and a jointed hand with a glowing palm</p>
       </div>
       <div class="grid pair">
-        <figure class="au-frame au-reveal span-6"><img src="shot-face.jpg" alt="Close-up of the helmet, cyan visor slit and the K-07 chest plate" width="1080" height="1350" loading="lazy"></figure>
-        <figure class="au-frame au-reveal span-6 start-7"><img src="shot-hand.jpg" alt="The raised right hand, open, with a glowing palm" width="1080" height="1350" loading="lazy"></figure>
+        <figure class="au-frame au-reveal span-6"><img src="shot-face.jpg" alt="Close-up of the helmet, cyan visor slit and the K-07 chest plate" width="1080" height="1350" loading="lazy"><figcaption class="au-shot">01 / Visor and chest plate</figcaption></figure>
+        <figure class="au-frame au-reveal span-6 start-7"><img src="shot-hand.jpg" alt="The raised right hand, open, with a glowing palm" width="1080" height="1350" loading="lazy"><figcaption class="au-shot">02 / Palm illumination</figcaption></figure>
       </div>
     </div>
   </section>
@@ -165,7 +165,7 @@
   const v = document.getElementById("reel"), pb = document.getElementById("reel-pause");
   const I = { pause: '<rect width="5" height="18" x="14" y="3" rx="1"/><rect width="5" height="18" x="5" y="3" rx="1"/>', play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>' };
   const sync = () => { const p = v.paused; pb.setAttribute("aria-pressed", String(p)); pb.querySelector("svg").innerHTML = p ? I.play : I.pause; pb.querySelector("span").textContent = p ? "Play" : "Pause"; };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(sync);
   v.addEventListener("play", sync); v.addEventListener("pause", sync);
   pb.addEventListener("click", () => v.paused ? v.play() : v.pause());
   sync();

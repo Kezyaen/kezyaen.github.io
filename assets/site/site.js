@@ -177,9 +177,9 @@
     const prev = nx.querySelector(".au-next__link--prev"), next = nx.querySelector(".au-next__link--next");
     const set = (a, p, dir) => { a.href = "../" + p.href; a.hidden = false; a.querySelector(".au-next__dir").textContent = dir; a.querySelector(".au-next__title").textContent = p.short || p.title; };
     if (i >= 0 && cases.length > 1) {
-      set(prev, cases[(i - 1 + cases.length) % cases.length], "Previous project");
+      if (cases.length > 2) set(prev, cases[(i - 1 + cases.length) % cases.length], "Previous project");
       set(next, cases[(i + 1) % cases.length], "Next project");
-    } else next.querySelector(".au-next__title").textContent = `All ${all.length} project films`;
+    } else next.querySelector(".au-next__title").textContent = "All projects";
   }
 
   /* ---------- cursor: a dot that grows into "View" over a project */
