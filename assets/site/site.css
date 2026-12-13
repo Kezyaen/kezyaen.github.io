@@ -312,3 +312,12 @@ footer.closing .closing__links { position:relative; margin-top:auto; }
   .closing .contact-rows .rows__name {gap:8px;}
   .au-cta {font-size:clamp(34px,10.5vw,62px);}
 }
+
+/* Match the embedded mark while a K-07 poster is showing. */
+.au-work__card:not(.is-playing) .au-case::after,
+.proj.is-feature:not(.is-playing) .au-case::after,
+.show-stamp.au-case::after {
+  content:""; position:absolute; z-index:1; top:6.4%; left:3%;
+  width:max(84px,16%); aspect-ratio:318/76; pointer-events:none;
+  background:url("au-stamp.png") center / contain no-repeat; opacity:.84;
+}

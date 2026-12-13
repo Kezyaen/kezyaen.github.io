@@ -35,7 +35,7 @@
   --display-tracking-xl: -0.05em;
 }
 </style>
-<link rel="stylesheet" href="../assets/site/site.css">
+<link rel="stylesheet" href="../assets/site/site.css?v=ironback2">
 <style>
 /* page CSS: inside visuals only (the project frames, the filter row and the player) */
 :root { --ease-in-out: var(--ease-move); }
@@ -110,7 +110,12 @@ button.proj { width: 100%; padding: 0; border: 0; background: none; font: inheri
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 html.vt-on .player[open], html.vt-on .player[open]::backdrop { animation: none; }
-::view-transition-group(proj-media) { animation-duration: 420ms; animation-timing-function: var(--ease-in-out); }
+/* Only the selected frame floats above the dialog during a local transition. */
+html.vt-on .au-case, html.vt-on .nav .nav__logo { view-transition-name:none; }
+html.vt-on::view-transition-old(root) { animation:none; opacity:0; }
+html.vt-on::view-transition-new(root) { animation:fade-in 250ms ease both; }
+html.vt-on::view-transition-group(proj-media) { z-index:4; animation-duration:420ms; animation-timing-function:var(--ease-move); }
+.proj.is-feature .proj__tag { left:auto; right:14px; }
 ::view-transition-old(proj-media), ::view-transition-new(proj-media) { height: 100%; object-fit: cover; }
 
 @media (max-width: 1023px) { .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proj.is-feature { grid-row: auto; } .proj.is-feature .proj__frame { aspect-ratio: 16 / 9; min-height: 0; } }
@@ -217,7 +222,7 @@ html.vt-on .player[open], html.vt-on .player[open]::backdrop { animation: none; 
   <div class="player__bar"><div><h2 id="player-title">Project</h2><a id="player-case" hidden>View case study ↗</a></div><button class="player__close" type="button" id="player-close">Close the film</button></div>
 </dialog>
 
-<script src="../assets/site/projects.js"></script>
+<script src="../assets/site/projects.js?v=ironback2"></script>
 <script>
 {
 /* ===== Your projects live in assets/site/projects.js: put the files in projects/videos/ and fill `video` and `poster` there. ===== */
@@ -314,7 +319,13 @@ function openPlayer(i, origin) {
   if (!reduce && document.startViewTransition && media) {
     document.documentElement.classList.add("vt-on");
     media.style.viewTransitionName = "proj-media";
-    document.startViewTransition(show).finished.finally(() => { document.documentElement.classList.remove("vt-on"); pv.parentElement.style.viewTransitionName = ""; });
+    const transition = document.startViewTransition(show);
+    transition.ready.catch(() => {});
+    const reset = () => {
+      document.documentElement.classList.remove("vt-on");
+      pv.parentElement.style.viewTransitionName = "";
+    };
+    transition.finished.then(reset, reset);
   } else show();
 }
 function closePlayer() {
